@@ -1,0 +1,342 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+  <meta http-equiv="Content-Style-Type" content="text/css">
+  <title></title>
+  <meta name="Generator" content="Cocoa HTML Writer">
+  <meta name="CocoaVersion" content="2575.3">
+  <style type="text/css">
+    p.p1 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica}
+    p.p2 {margin: 0.0px 0.0px 0.0px 0.0px; font: 12.0px Helvetica; min-height: 14.0px}
+  </style>
+</head>
+<body>
+<p class="p1">&lt;!DOCTYPE html&gt;</p>
+<p class="p1">&lt;html lang="es"&gt;</p>
+<p class="p1">&lt;head&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta charset="UTF-8"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;meta name="viewport" content="width=device-width, initial-scale=1.0"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;title&gt;Del Trópico para el Mundo - Feria de Inversión&lt;/title&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Tailwind CSS para diseño --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://cdn.tailwindcss.com"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- React y ReactDOM --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/react@18/umd/react.development.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Babel para transformar JSX en el navegador --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/@babel/standalone/babel.min.js"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Lucide Icons --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script src="https://unpkg.com/lucide@latest"&gt;&lt;/script&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;!-- Firebase SDK --&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script type="module"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";</p>
+<p class="p1"><span class="Apple-converted-space">        </span>import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, increment, collection } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Globalizamos Firebase para que React pueda usarlo</p>
+<p class="p1"><span class="Apple-converted-space">        </span>window.FirebaseSDK = { initializeApp, getAuth, signInAnonymously, onAuthStateChanged, getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, increment, collection };</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/head&gt;</p>
+<p class="p1">&lt;body class="bg-slate-50"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;div id="root"&gt;&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;script type="text/babel"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const { useState, useEffect, useRef } = React;</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// --- CONFIGURACIÓN ---</p>
+<p class="p1"><span class="Apple-converted-space">        </span>let firebaseConfig = {};</p>
+<p class="p1"><span class="Apple-converted-space">        </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>firebaseConfig = JSON.parse(window.__firebase_config || "{}");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>} catch(e) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>console.error("Error parsing firebase config");</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><span class="Apple-converted-space">        </span></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const appId = window.__app_id || 'feria-tropical-v3';</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const apiKey = ""; // La API Key de Gemini se maneja internamente</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const GROUPS = [</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{ id: 'g1', name: 'Pitaya' },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{ id: 'g2', name: 'Carambolo' },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{ id: 'g3', name: 'Uchuva' },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{ id: 'g4', name: 'Uchuva Crema' },</p>
+<p class="p1"><span class="Apple-converted-space">            </span>{ id: 'g5', name: 'Granadilla' },</p>
+<p class="p1"><span class="Apple-converted-space">        </span>];</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>// Componente de Icono corregido para evitar errores de tipo</p>
+<p class="p1"><span class="Apple-converted-space">        </span>const Icon = ({ name, size = 20, className = "" }) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!window.lucide || !window.lucide.icons[name]) {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>return &lt;div style={{ width: size, height: size }} className={className} /&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const LucideIcon = window.lucide.icons[name];</p>
+<p class="p1"><span class="Apple-converted-space">            </span>return &lt;LucideIcon size={size} className={className} /&gt;;</p>
+<p class="p1"><span class="Apple-converted-space">        </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function App() {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [user, setUser] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [profile, setProfile] = useState(null);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [projects, setProjects] = useState([]);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [loading, setLoading] = useState(true);</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [aiResponse, setAiResponse] = useState("");</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [isAiLoading, setIsAiLoading] = useState(false);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Inicializar Firebase</p>
+<p class="p1"><span class="Apple-converted-space">            </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!window.FirebaseSDK || !firebaseConfig.apiKey) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (!firebaseConfig.apiKey) setLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>return;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const { initializeApp, getAuth, signInAnonymously, onAuthStateChanged } = window.FirebaseSDK;</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const app = initializeApp(firebaseConfig);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const auth = getAuth(app);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>signInAnonymously(auth).catch(err =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>console.error("Auth error:", err);</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>setLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const unsubscribe = onAuthStateChanged(auth, (u) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>setUser(u);</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>if (!u) setLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>});</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>return () =&gt; unsubscribe();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} catch(e) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>console.error("Firebase init error:", e);</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>setLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}, []);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>// Listeners de datos</p>
+<p class="p1"><span class="Apple-converted-space">            </span>useEffect(() =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!user || !window.FirebaseSDK) return;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const { getFirestore, doc, onSnapshot, collection } = window.FirebaseSDK;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const db = getFirestore();</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>const profRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'data');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const unsubProf = onSnapshot(profRef, d =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>if (d.exists()) setProfile(d.data());</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>setLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}, () =&gt; setLoading(false));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>const projRef = collection(db, 'artifacts', appId, 'public', 'data', 'projects');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const unsubProj = onSnapshot(projRef, s =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const data = s.docs.map(d =&gt; ({ id: d.id, ...d.data() }));</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>data.sort((a,b) =&gt; a.id.localeCompare(b.id));</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>setProjects(data);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}, (err) =&gt; console.error("Projects error:", err));</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                </span>return () =&gt; { unsubProf(); unsubProj(); };</p>
+<p class="p1"><span class="Apple-converted-space">            </span>}, [user]);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const askGemini = async (prompt) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>setIsAiLoading(true);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>try {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>method: 'POST',</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>headers: { 'Content-Type': 'application/json' },</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>});</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>const data = await resp.json();</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>setAiResponse(data.candidates?.[0]?.content?.parts?.[0]?.text || "No obtuve respuesta.");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} catch (e) {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>setAiResponse("Error conectando con la IA.");</p>
+<p class="p1"><span class="Apple-converted-space">                </span>} finally {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>setIsAiLoading(false);</p>
+<p class="p1"><span class="Apple-converted-space">                </span>}</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const handleJoin = async (name, group) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!user) return;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const { getFirestore, doc, setDoc } = window.FirebaseSDK;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const db = getFirestore();</p>
+<p class="p1"><span class="Apple-converted-space">                </span>await setDoc(doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'data'), {</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>name, group, balance: 100</p>
+<p class="p1"><span class="Apple-converted-space">                </span>});</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>const handleInvest = async (projectId, amount) =&gt; {</p>
+<p class="p1"><span class="Apple-converted-space">                </span>if (!profile || profile.balance &lt; amount) return;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const { getFirestore, doc, updateDoc, increment } = window.FirebaseSDK;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const db = getFirestore();</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'profile', 'data');</p>
+<p class="p1"><span class="Apple-converted-space">                </span>const projRef = doc(db, 'artifacts', appId, 'public', 'data', 'projects', projectId);</p>
+<p class="p2"><span class="Apple-converted-space">                </span></p>
+<p class="p1"><span class="Apple-converted-space">                </span>await updateDoc(userRef, { balance: increment(-amount) });</p>
+<p class="p1"><span class="Apple-converted-space">                </span>await updateDoc(projRef, { raised: increment(amount) });</p>
+<p class="p1"><span class="Apple-converted-space">            </span>};</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (loading) return (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="h-screen flex flex-col items-center justify-center bg-emerald-50 text-emerald-600 p-6 text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p className="font-bold text-lg animate-pulse"&gt;Cargando Feria Tropical...&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>);</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>if (!profile) return &lt;Login onJoin={handleJoin} groups={GROUPS} /&gt;;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="min-h-screen pb-10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;header className="bg-white p-4 border-b flex justify-between items-center sticky top-0 z-50 shadow-sm"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="flex items-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div className="bg-emerald-600 text-white p-2 rounded-lg"&gt;&lt;Icon name="Globe" /&gt;&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;h1 className="font-black text-emerald-900 hidden sm:block"&gt;Del Trópico para el Mundo&lt;/h1&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="flex items-center gap-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div className="bg-yellow-100 px-4 py-2 rounded-full flex items-center gap-2 border border-yellow-200"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;Icon name="Coins" className="text-yellow-600" size={16} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;span className="font-bold text-yellow-700"&gt;{profile.balance} &lt;span className="text-[10px]"&gt;DIVIS&lt;/span&gt;&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;button onClick={() =&gt; setAiResponse("")} className="text-slate-400 hover:text-emerald-600 transition-colors"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;Icon name="RefreshCcw" size={18} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/header&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;main className="max-w-6xl mx-auto p-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{aiResponse &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div className="mb-8 bg-emerald-900 text-white p-6 rounded-[2rem] shadow-xl relative overflow-hidden animate-in fade-in slide-in-from-top-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;div className="relative z-10"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;h3 className="flex items-center gap-2 font-bold mb-2 text-emerald-400"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                        </span>&lt;Icon name="BrainCircuit" size={24} /&gt; Consejos de la IA:</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;p className="text-emerald-50 text-sm leading-relaxed"&gt;{aiResponse}&lt;/p&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>&lt;button onClick={() =&gt; setAiResponse("")} className="mt-4 text-[10px] uppercase font-black text-emerald-400 hover:text-white transition-colors"&gt;Entendido&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;Icon name="Sparkles" size={120} className="absolute -bottom-5 -right-5 opacity-10 rotate-12" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>)}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>{projects.length &gt; 0 ? projects.map(p =&gt; (</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;ProjectCard<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>key={p.id}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>project={p}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>isMine={profile.group === p.groupId}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>userBalance={profile.balance}</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>onInvest={handleInvest}</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>onAskIA={() =&gt; askGemini(`Como experto en marketing tropical, dame 2 consejos breves para el proyecto "${p.title}" que busca: ${p.description}`)}</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>)) : (</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;div className="col-span-full text-center py-20 bg-white rounded-[3rem] border-2 border-dashed border-slate-200 text-slate-400 font-bold"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>Esperando a que los grupos publiquen sus proyectos...</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/main&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{isAiLoading &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="fixed bottom-6 right-6 bg-white p-4 rounded-2xl shadow-2xl border border-emerald-100 flex items-center gap-3 animate-bounce z-50"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;Icon name="BrainCircuit" className="text-emerald-600" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;span className="text-xs font-black text-emerald-800 uppercase tracking-widest"&gt;Gemini pensando...&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function Login({ onJoin, groups }) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [n, setN] = useState('');</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [g, setG] = useState('g1');</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">            </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className="h-screen bg-emerald-600 flex items-center justify-center p-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="bg-white p-8 sm:p-12 rounded-[3rem] shadow-2xl w-full max-w-md text-center"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="w-20 h-20 bg-emerald-100 rounded-3xl flex items-center justify-center mx-auto mb-6 text-emerald-600"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;Icon name="Globe" size={40} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;h2 className="text-2xl font-black mb-2 text-slate-800"&gt;¡Bienvenidos a la Feria!&lt;/h2&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;p className="text-slate-400 text-sm mb-8 font-medium"&gt;Ingresa tus datos para participar&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                        </span></p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="space-y-4 text-left"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;label className="text-[10px] font-black text-slate-400 uppercase ml-1"&gt;Tu Nombre&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;input<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>className="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold outline-none focus:border-emerald-500 transition-all"<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>placeholder="Ej: Juan Pérez"<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>value={n}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>onChange={e=&gt;setN(e.target.value)}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;label className="text-[10px] font-black text-slate-400 uppercase ml-1"&gt;Tu Grupo&lt;/label&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;select<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>className="w-full p-4 bg-slate-50 border-2 border-slate-100 rounded-2xl font-bold outline-none cursor-pointer"<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>value={g}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>onChange={e=&gt;setG(e.target.value)}</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                    </span>{groups.map(gr =&gt; &lt;option key={gr.id} value={gr.id}&gt;{gr.name}&lt;/option&gt;)}</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;/select&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>onClick={() =&gt; n.trim() &amp;&amp; onJoin(n, g)}<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>className="w-full bg-emerald-600 text-white py-5 rounded-2xl font-black shadow-xl hover:bg-emerald-700 transition-all transform active:scale-95 disabled:opacity-50"</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>disabled={!n.trim()}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>ENTRAR A INVERTIR</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>function ProjectCard({ project, isMine, userBalance, onAskIA, onInvest }) {</p>
+<p class="p1"><span class="Apple-converted-space">            </span>const [amt, setAmt] = useState('');</p>
+<p class="p2"><span class="Apple-converted-space">            </span></p>
+<p class="p1"><span class="Apple-converted-space">            </span>return (</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;div className={`bg-white p-6 rounded-[2.5rem] border-2 flex flex-col h-full transition-all group ${isMine ? 'border-emerald-500 ring-4 ring-emerald-50 shadow-xl' : 'border-slate-100 shadow-sm hover:shadow-md'}`}&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="flex justify-between items-center mb-4"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;span className="text-[10px] font-black bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full border border-emerald-100 uppercase"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>{project.id === 'g1' ? 'Pitaya' : project.id === 'g2' ? 'Carambolo' : project.id === 'g3' ? 'Uchuva' : project.id === 'g4' ? 'Uchuva Crema' : 'Granadilla'}</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/span&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>{isMine &amp;&amp; (</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;button onClick={onAskIA} className="p-2 bg-emerald-50 text-emerald-600 rounded-xl hover:bg-emerald-600 hover:text-white transition-all"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>&lt;Icon name="Sparkles" size={16} /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;h3 className="text-xl font-black text-slate-800 mb-2 leading-tight"&gt;{project.title || "Proyecto sin título"}&lt;/h3&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;p className="text-sm text-slate-400 italic mb-6 flex-1 line-clamp-3"&gt;{project.description || "Cargando descripción..."}&lt;/p&gt;</p>
+<p class="p2"><span class="Apple-converted-space">                    </span></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;div className="bg-slate-50 p-5 rounded-3xl text-center border border-slate-100 mb-6 group-hover:bg-white transition-colors"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="text-[10px] font-black text-slate-300 uppercase tracking-widest mb-1"&gt;Inversión Recibida&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="text-3xl font-black text-emerald-600 flex items-center justify-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>{project.raised || 0} &lt;Icon name="Coins" size={20} className="text-yellow-500" /&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>&lt;/div&gt;</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">                    </span>{isMine ? (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="text-center text-[10px] font-black text-slate-300 uppercase py-3 bg-slate-100 rounded-2xl flex items-center justify-center gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;Icon name="Lock" size={12} /&gt; Tu Proyecto</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>) : (</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;div className="flex gap-2"&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;input<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>type="number"<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>className="w-20 p-3 bg-slate-50 border-2 border-slate-100 rounded-xl font-bold text-center outline-none focus:border-emerald-500"<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>placeholder="0"</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>value={amt}</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>onChange={e =&gt; setAmt(e.target.value)}</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>/&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;button<span class="Apple-converted-space"> </span></p>
+<p class="p1"><span class="Apple-converted-space">                                </span>onClick={() =&gt; { if(amt &gt; 0) { onInvest(project.id, parseInt(amt)); setAmt(''); } }}</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>disabled={!amt || amt &lt;= 0 || amt &gt; userBalance}</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>className="flex-1 bg-emerald-600 text-white py-3 rounded-xl font-black text-[10px] uppercase hover:bg-emerald-700 transition-all shadow-md active:scale-95 disabled:opacity-30"</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                                </span>Invertir</p>
+<p class="p1"><span class="Apple-converted-space">                            </span>&lt;/button&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                        </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">                    </span>)}</p>
+<p class="p1"><span class="Apple-converted-space">                </span>&lt;/div&gt;</p>
+<p class="p1"><span class="Apple-converted-space">            </span>);</p>
+<p class="p1"><span class="Apple-converted-space">        </span>}</p>
+<p class="p2"><br></p>
+<p class="p1"><span class="Apple-converted-space">        </span>const root = ReactDOM.createRoot(document.getElementById('root'));</p>
+<p class="p1"><span class="Apple-converted-space">        </span>root.render(&lt;App /&gt;);</p>
+<p class="p1"><span class="Apple-converted-space">    </span>&lt;/script&gt;</p>
+<p class="p1">&lt;/body&gt;</p>
+<p class="p1">&lt;/html&gt;</p>
+</body>
+</html>
